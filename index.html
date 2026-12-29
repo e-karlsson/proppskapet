@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rita proppskåp och skriv ut gruppförteckning – gratis</title>
+<meta name="description" content="Rita av ditt gamla proppskåp i webbläsaren, fyll i vad varje propp går till och skriv ut en gruppförteckning på A4 eller spara som PDF. Gratis, utan konto.">
+<link rel="canonical" href="https://e-karlsson.github.io/proppskapet/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23f3f1e9' stroke='%234d5552' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23dcdad0' stroke='%233b3f3c' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23c8342c'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="sv_SE">
+<meta property="og:title" content="Rita proppskåp och skriv ut gruppförteckning">
+<meta property="og:description" content="Rita av ditt gamla proppskåp, fyll i vad varje propp går till och skriv ut eller spara som PDF. Gratis, utan konto.">
+<meta property="og:url" content="https://e-karlsson.github.io/proppskapet/">
+<meta property="og:image" content="https://e-karlsson.github.io/proppskapet/delningsbild.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ett ritat proppskåp med tre rader proppar och en gruppförteckning">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Proppskåp",
+  "url": "https://e-karlsson.github.io/proppskapet/",
+  "description": "Rita av ett proppskåp och skriv ut en gruppförteckning på A4 eller spara den som PDF.",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Alla med en modern webbläsare",
+  "inLanguage": "sv",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "SEK" }
+}
+</script>
+<style>
+:root {
+  --bg: #eceeeb; --panel: #fff; --ink: #1c2320; --muted: #5a645f; --line: #cfd5d1;
+  --accent: #0a6b38; --accent-soft: #e2f0e7;
+  --ui: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --type: "Courier New", Courier, monospace;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.4 var(--ui); }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* ---------- Verktygsrad ---------- */
+header { background: var(--panel); border-bottom: 1px solid var(--line); padding: 12px 24px; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
+h1 { font-size: 20px; margin: 0; margin-right: auto; }
+.btn { border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 8px 14px; cursor: pointer; white-space: nowrap; }
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.btn.primary:hover { background: #085a2f; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+#msg { margin: 0; padding: 10px 24px; background: var(--accent-soft); white-space: pre-line; }
+#msg:empty { display: none; }
+#msg.error { background: #fbe4df; color: #7c1d10; }
+
+/* ---------- Redigering ---------- */
+#editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; padding: 24px; max-width: 1560px; margin: 0 auto; align-items: start; }
+.left { position: sticky; top: 24px; }
+.settings { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-bottom: 16px; }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+.field input { height: 38px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); font-size: 15px; min-width: 0; }
+.field.grow { flex: 1 1 170px; }
+.stepper { display: flex; height: 38px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); overflow: hidden; color: var(--ink); }
+.stepper button { width: 38px; border: 0; background: none; font-size: 20px; cursor: pointer; }
+.stepper button:hover:not(:disabled) { background: var(--accent-soft); }
+.stepper button:disabled { color: #b5bcb8; cursor: default; }
+.stepper button:focus-visible { outline-offset: -3px; }
+.stepper output { width: 34px; display: grid; place-items: center; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+#cabinet svg { display: block; width: 100%; height: auto; max-height: calc(100vh - 210px); }
+.hint { color: var(--muted); font-size: 13px; margin: 10px 0 0; }
+
+.list { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; }
+.list table { width: 100%; min-width: 560px; border-collapse: collapse; }
+.list th { text-align: left; font-size: 12px; font-weight: 500; color: var(--muted); padding: 10px 6px 8px; }
+.list td { padding: 3px 4px; border-top: 1px solid #e8ebe9; }
+.list th:first-child, .list td:first-child { padding-left: 14px; }
+.list th:last-child, .list td:last-child { padding-right: 12px; }
+.list .rowhead td { background: #f4f6f4; font-size: 12px; font-weight: 600; padding: 6px 14px; }
+.list tr.sel td { background: var(--accent-soft); }
+.list input, .list select { width: 100%; height: 32px; padding: 0 6px; border: 1px solid transparent; border-radius: 4px; background: transparent; }
+.list input:hover, .list select:hover { border-color: var(--line); }
+.list input:focus, .list select:focus { background: #fff; border-color: var(--accent); outline: none; box-shadow: 0 0 0 1px var(--accent); }
+.list input::placeholder { color: #7a847f; }
+.c-name { width: 68px; } .c-kind { width: 142px; } .c-amp { width: 84px; } .c-area { width: 84px; }
+
+/* ---------- Information ---------- */
+#about { background: var(--panel); border-top: 1px solid var(--line); padding: 16px 24px 48px; line-height: 1.6; }
+#about > * { max-width: 680px; margin-left: auto; margin-right: auto; }
+#about h2 { font-size: 20px; line-height: 1.3; margin-top: 32px; margin-bottom: 8px; }
+#about h3 { font-size: 15px; margin-top: 20px; margin-bottom: 4px; }
+#about p { margin-top: 0; margin-bottom: 12px; }
+#about ol { padding-left: 22px; }
+#about li { margin-bottom: 6px; }
+#about table { width: 100%; border-collapse: collapse; }
+#about th, #about td { text-align: left; padding: 5px 0; border-bottom: 1px solid var(--line); }
+#about .dot { display: inline-block; width: 14px; height: 14px; margin-right: 10px; border: 1px solid #333; border-radius: 50%; vertical-align: -2px; }
+
+/* ---------- Skåpet (SVG) ---------- */
+.cab text { font-family: var(--type); fill: #2c2718; }
+.cab .hit { cursor: pointer; }
+.cab .hit .ring { fill: none; stroke: none; }
+.cab .hit:hover .ring { stroke: #ffffff90; stroke-width: 3; }
+.cab .hit.sel .ring { stroke: #ffd23e; stroke-width: 5; }
+.box { fill: #87928f; stroke: #6c7673; stroke-width: 2; }
+.strip { fill: #ecdcae; stroke: #a98d48; stroke-width: 2.5; }
+.screw { fill: #c9cdca; stroke: #59605d; }
+.slot { stroke: #59605d; stroke-width: 1.5; }
+.base { fill: #c3c4bd; stroke: #4d5552; }
+.porcelain { fill: #f3f1e9; stroke: #8d8d84; stroke-width: 1.2; }
+.well { fill: #dcdad0; stroke: #3b3f3c; stroke-width: 2; }
+.hole { fill: #3b3f3c; }
+.cover { fill: #929d9a; stroke: #707b77; stroke-width: 1.5; }
+.knob { fill: #4b5250; stroke: #2e3332; stroke-width: 1.5; }
+.lever { fill: #6b7371; stroke: #2e3332; }
+/* Utskrift: ren linjeritning */
+.ink .box, .ink .strip, .ink .screw, .ink .base, .ink .porcelain, .ink .well, .ink .cover, .ink .lever { fill: #fff; stroke: #000; stroke-width: 1.2; }
+.ink .box { stroke-width: 2.5; }
+.ink .cover { stroke-dasharray: 4 3; }
+.ink .hole { fill: #000; }
+.ink .knob { fill: #ddd; stroke: #000; }
+.ink .slot { stroke: #000; }
+.ink text { fill: #000; font-family: Arial, Helvetica, sans-serif; }
+
+/* ---------- Blad (A4) ---------- */
+#sheets { padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 24px; overflow-x: auto; }
+.sheet { width: 210mm; height: 296mm; flex: none; padding: 13mm 14mm; background: #fff; color: #000; box-shadow: 0 1px 6px #0003; display: flex; flex-direction: column; font: 10.5pt/1.25 Arial, Helvetica, sans-serif; }
+.grp { width: 100%; border-collapse: collapse; table-layout: fixed; border: .7mm solid #000; }
+.grp th { font-weight: 400; font-size: 9.5pt; height: 13mm; border: .25mm solid #000; border-bottom-width: .7mm; line-height: 1.1; }
+.grp td { height: 8.7mm; border: .25mm solid #000; padding: 0 2mm; text-align: center; overflow: hidden; }
+.grp td.what { text-align: left; }
+.grp td.what div { max-height: 8.2mm; overflow: hidden; overflow-wrap: anywhere; }
+.grp td.what.long { font-size: 8.5pt; line-height: 1.15; }
+.foot { border: .7mm solid #000; border-top: 0; flex: 1; padding: 2mm; display: flex; justify-content: space-between; gap: 8mm; }
+.foot div { overflow-wrap: anywhere; }
+.foot div:last-child { text-align: right; }
+.frame { border: .7mm solid #000; border-bottom: 0; flex: 1; min-height: 0; padding: 9mm 5mm; display: flex; justify-content: center; align-items: flex-start; }
+.frame svg { width: 100%; height: 100%; }
+.stamp { border: .7mm solid #000; display: grid; grid-template-columns: 2fr 1fr 34mm 20mm; }
+.stamp div { padding: 1.5mm 2mm; min-height: 13mm; border-left: .25mm solid #000; overflow-wrap: anywhere; }
+.stamp div:first-child { border-left: 0; }
+.stamp small { display: block; font-size: 6.5pt; margin-bottom: .8mm; }
+
+@media (max-width: 980px) {
+  #editor { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+  .left { position: static; }
+  header { padding: 12px 16px; }
+  #sheets { align-items: flex-start; }
+}
+@page { size: A4 portrait; margin: 0; }
+@media print {
+  body { background: #fff; }
+  header, #msg, #editor, #about { display: none !important; }
+  #sheets, #sheets[hidden] { display: block !important; padding: 0; overflow: visible; }
+  .sheet { box-shadow: none; break-after: page; break-inside: avoid; }
+  .sheet:last-child { break-after: auto; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Rita proppskåp</h1>
+  <div class="actions">
+    <button class="btn" id="reset">Töm skåpet</button>
+    <button class="btn" id="import">Importera CSV</button>
+    <button class="btn" id="export">Spara CSV</button>
+    <input type="file" id="file" accept=".csv,text/csv" hidden>
+    <button class="btn" id="toggle" aria-pressed="false">Förhandsgranska</button>
+    <button class="btn primary" id="print">Skriv ut / spara PDF</button>
+  </div>
+</header>
+<p id="msg" role="status"></p>
+
+<main id="editor">
+  <section class="left" aria-label="Skåp">
+    <div class="settings">
+      <div class="field"><span>Rader</span><div class="stepper" data-dim="rows"><button aria-label="Färre rader">−</button><output></output><button aria-label="Fler rader">+</button></div></div>
+      <div class="field"><span>Kolumner</span><div class="stepper" data-dim="cols"><button aria-label="Färre kolumner">−</button><output></output><button aria-label="Fler kolumner">+</button></div></div>
+      <label class="field grow">Objekt<input data-meta="object" placeholder="Adress, lägenhet"></label>
+      <label class="field" style="width:90px">Central<input data-meta="central"></label>
+      <label class="field grow">Vid fel ring<input data-meta="contact" placeholder="Namn, telefon"></label>
+      <label class="field">Datum<input type="date" data-meta="date"></label>
+    </div>
+    <div id="cabinet"></div>
+    <p class="hint">Klicka på en plats i skåpet för att fylla i den. Enter går till nästa rad.</p>
+  </section>
+  <section class="list" aria-label="Gruppförteckning">
+    <table>
+      <thead><tr><th class="c-name">Grupp</th><th class="c-kind">Typ</th><th>Gruppen omfattar</th><th class="c-amp">Ampere</th><th class="c-area">Area mm²</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </section>
+</main>
+<div id="sheets" hidden></div>
+
+<section id="about" aria-label="Om verktyget">
+  <h2>Gör en ny gruppförteckning till ditt gamla proppskåp</h2>
+  <p>I många äldre hus är lappen i proppskåpet oläslig, inaktuell eller borta. Här ritar du av skåpet, skriver in vad varje propp går till och skriver ut en ny förteckning att sätta upp på insidan av luckan. Verktyget är gratis och kräver inget konto.</p>
+
+  <h2>Så gör du</h2>
+  <ol>
+    <li>Ställ in antal rader och kolumner så att ritningen stämmer med ditt skåp.</li>
+    <li>Klicka på en plats och välj om där sitter en propp, en strömbrytare, ett täcklock eller ingenting.</li>
+    <li>Skriv vad gruppen omfattar, till exempel ”Kyl och frys”, och välj ampere och ledararea om du känner till dem.</li>
+    <li>Välj Skriv ut / spara PDF. Du får gruppförteckningen och en ritning av skåpet på A4.</li>
+  </ol>
+
+  <h2>Färger på proppar</h2>
+  <p>Diazedproppar, den vanliga typen av gängade proppar, har en färgad indikator som visar märkströmmen. Ritningen använder samma färger.</p>
+  <table>
+    <thead><tr><th>Märkström</th><th>Färg</th></tr></thead>
+    <tbody>
+      <tr><td>2 A</td><td><span class="dot" style="background:#e79ab0"></span>Rosa</td></tr>
+      <tr><td>4 A</td><td><span class="dot" style="background:#7a4b2a"></span>Brun</td></tr>
+      <tr><td>6 A</td><td><span class="dot" style="background:#2f8f4e"></span>Grön</td></tr>
+      <tr><td>10 A</td><td><span class="dot" style="background:#c8342c"></span>Röd</td></tr>
+      <tr><td>16 A</td><td><span class="dot" style="background:#8b8f92"></span>Grå</td></tr>
+      <tr><td>20 A</td><td><span class="dot" style="background:#2f62b5"></span>Blå</td></tr>
+      <tr><td>25 A</td><td><span class="dot" style="background:#e8c22b"></span>Gul</td></tr>
+      <tr><td>35 A</td><td><span class="dot" style="background:#1b1b1b"></span>Svart</td></tr>
+      <tr><td>50 A</td><td><span class="dot" style="background:#ffffff"></span>Vit</td></tr>
+      <tr><td>63 A</td><td><span class="dot" style="background:#b8683a"></span>Koppar</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Vanliga frågor</h2>
+  <h3>Vad är en gruppförteckning?</h3>
+  <p>En lista över grupperna i elcentralen: vilken säkring som hör till vilka rum, uttag och apparater. Med den hittar du rätt propp direkt när något slutar fungera eller när en grupp ska göras strömlös.</p>
+  <h3>Hur tar jag reda på vad en propp går till?</h3>
+  <p>Stäng av huvudbrytaren, skruva ur en propp, slå på strömmen igen och se vilka lampor och uttag som är döda. Stäng av huvudbrytaren även när du sätter tillbaka proppen. Kom ihåg att spis och andra trefasapparater ofta använder tre proppar. Är skåpet skadat eller är du osäker, ta hjälp av ett elinstallationsföretag.</p>
+  <h3>Kan jag byta till en starkare propp?</h3>
+  <p>Nej, byt bara till en propp med samma märkström. Proppen skyddar ledningarna, och en för stor propp kan göra att de överhettas. Om en propp ofta går, låt en elektriker undersöka varför.</p>
+  <h3>Var sparas mina uppgifter?</h3>
+  <p>Bara i din egen webbläsare. Det du skriver in skickas inte någonstans. Välj Spara CSV om du vill ha en säkerhetskopia eller flytta skåpet till en annan dator. Filen går även att öppna i Excel.</p>
+</section>
+
+<script>
+/* Datamodell, skriven så att den går att flytta rakt över till TypeScript:
+   type Kind  = "fuse" | "switch" | "cover" | "empty"
+   type Cell  = { kind: Kind; name: string; text: string; amp: string; area: string }
+   type State = { rows: number; cols: number; object: string; central: string;
+                  contact: string; date: string; cells: Record<`${number},${number}`, Cell> } */
+const KEY = "proppskap-v1";
+const LIMITS = { rows: [1, 8], cols: [1, 10] };
+const KINDS = { fuse: "Propp", switch: "Strömbrytare", cover: "Täcklock", empty: "Tom plats" };
+const AMPS = ["2", "4", "6", "10", "16", "20", "25", "35", "50", "63"];
+const AREAS = ["1,5", "2,5", "4", "6", "10", "16"];
+// Färg på smältindikatorn för diazed-proppar
+const AMP_COLOR = { 2: "#e79ab0", 4: "#7a4b2a", 6: "#2f8f4e", 10: "#c8342c", 16: "#8b8f92", 20: "#2f62b5", 25: "#e8c22b", 35: "#1b1b1b", 50: "#ffffff", 63: "#b8683a" };
+const SHEET_ROWS = 24;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+const newCell = (o = {}) => ({ kind: "fuse", name: "", text: "", amp: "", area: "", ...o });
+
+function example() {
+  const f = (text = "", amp = "") => newCell({ text, amp });
+  const grid = [
+    [newCell({ kind: "cover" }), f("Elspis", "16"), f("Bel. kök, köksfläkt", "10"), f("Bel. vardagsrum", "10"), f("Tvättmaskin"), f()],
+    [newCell({ kind: "switch", text: "Huvudbrytare" }), f("Elspis", "16"), f("Kyl", "10"), f("Tvättmaskin"), f("Bel. vardagsrum, terrass", "10"), f()],
+    [newCell({ kind: "cover" }), f("Elspis", "16"), f("Diskmaskin", "10"), f("Vägguttag sovrum, bel. hall", "10"), f(), f()],
+  ];
+  const cells = {};
+  grid.forEach((r, y) => r.forEach((c, x) => cells[`${y},${x}`] = c));
+  return { rows: 3, cols: 6, object: "", central: "A1", contact: "", date: today(), cells };
+}
+
+let state;
+try { state = JSON.parse(localStorage.getItem(KEY)); } catch {}
+if (!state?.cells) state = example();
+let selected = null;
+
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+const cell = (r, c) => state.cells[`${r},${c}`] ??= newCell();
+
+/** Alla synliga platser i läsordning, med automatisk numrering F1, F2 … */
+function positions() {
+  const out = []; let f = 0, s = 0;
+  for (let r = 0; r < state.rows; r++) for (let c = 0; c < state.cols; c++) {
+    const d = cell(r, c);
+    const auto = d.kind === "fuse" ? `F${++f}` : d.kind === "switch" ? `S${++s}` : "";
+    out.push({ r, c, d, key: `${r},${c}`, auto, label: d.name.trim() || auto });
+  }
+  return out;
+}
+
+function wrap(text, width, max) {
+  const lines = [""];
+  for (let w of text.trim().split(/\s+/)) {
+    while (w.length > width) {
+      if (lines.at(-1)) lines.push("");
+      lines[lines.length - 1] = w.slice(0, width - 1) + "-"; w = w.slice(width - 1); lines.push("");
+    }
+    const cur = lines.at(-1);
+    if (!cur) lines[lines.length - 1] = w;
+    else if ((cur + " " + w).length <= width) lines[lines.length - 1] = cur + " " + w;
+    else lines.push(w);
+  }
+  if (lines.length > max) { lines.length = max; lines[max - 1] = lines[max - 1].slice(0, width - 1) + "…"; }
+  return lines;
+}
+
+/* ---------- Ritning ---------- */
+function drawCabinet(ink) {
+  const W = 128, STRIP = 58, H = 176, P = 30;
+  const w = state.cols * W + P * 2, h = state.rows * H + P * 2 - 12;
+  const screw = (x, y) => `<circle class="screw" cx="${x}" cy="${y}" r="5"/><path class="slot" d="M${x - 3} ${y + 3}l6 -6"/>`;
+  let s = `<svg class="cab ${ink ? "ink" : ""}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Proppskåp med ${state.rows} rader och ${state.cols} kolumner"><rect class="box" x="2" y="2" width="${w - 4}" height="${h - 4}" rx="5"/>`;
+  s += screw(14, 14) + screw(w - 14, 14) + screw(14, h - 14) + screw(w - 14, h - 14);
+  for (let r = 0; r < state.rows; r++) s += `<rect class="strip" x="${P - 6}" y="${P + r * H}" width="${state.cols * W + 12}" height="${STRIP}"/>`;
+  for (const p of positions()) {
+    const x = P + p.c * W, y = P + p.r * H, cx = x + W / 2, cy = y + STRIP + 54, d = p.d;
+    s += `<g class="hit ${!ink && p.key === selected ? "sel" : ""}" data-key="${p.key}"><rect x="${x}" y="${y}" width="${W}" height="${H - 12}" fill="transparent"/>`;
+    if (p.label) {
+      s += `<text x="${cx}" y="${y + 17}" text-anchor="middle" font-size="14" font-weight="700">${esc(p.label.slice(0, 7))}${d.amp ? ` ${esc(d.amp)}A` : ""}</text>`;
+      if (d.text) wrap(d.text, 17, 2).forEach((t, i) => s += `<text x="${cx}" y="${y + 33 + i * 15}" text-anchor="middle" font-size="12.5">${esc(t)}</text>`);
+    }
+    if (d.kind === "fuse") {
+      const a = (p.r * 97 + p.c * 71 + 100) * Math.PI / 180;
+      s += `<circle class="base" cx="${cx + 2}" cy="${cy + 3}" r="46"/><circle class="porcelain" cx="${cx}" cy="${cy}" r="42"/>
+        <circle class="well" cx="${cx}" cy="${cy}" r="22"/><circle class="hole" cx="${(cx + Math.cos(a) * 25).toFixed(1)}" cy="${(cy + Math.sin(a) * 25).toFixed(1)}" r="4.5"/>
+        <circle cx="${cx}" cy="${cy}" r="8" fill="${AMP_COLOR[d.amp] ?? "#fff"}" stroke="#333" ${d.amp ? "" : 'stroke-dasharray="2 2"'}/>`;
+    } else if (d.kind === "switch") {
+      s += `<circle class="knob" cx="${cx}" cy="${cy}" r="40"/><rect class="lever" x="${cx - 13}" y="${cy - 25}" width="26" height="50" rx="4"/><path class="slot" d="M${cx - 13} ${cy}h26"/>`;
+    } else if (d.kind === "cover") s += `<circle class="cover" cx="${cx}" cy="${cy}" r="43"/>`;
+    s += `<circle class="ring" cx="${cx}" cy="${cy}" r="50"/></g>`;
+  }
+  return s + "</svg>";
+}
+
+/* ---------- Tabell ---------- */
+const options = (list, val, unit = "") => {
+  const all = val && !list.includes(val) ? [val, ...list] : list;
+  return `<option value="">–</option>` + all.map(v => `<option value="${esc(v)}" ${v === val ? "selected" : ""}>${esc(v)}${unit}</option>`).join("");
+};
+function renderRows() {
+  let html = "", last = -1;
+  for (const { r, c, d, key, auto } of positions()) {
+    if (r !== last) { html += `<tr class="rowhead"><td colspan="5">Rad ${r + 1}</td></tr>`; last = r; }
+    const at = `rad ${r + 1}, plats ${c + 1}`, live = d.kind === "fuse" || d.kind === "switch";
+    html += `<tr data-key="${key}" class="${key === selected ? "sel" : ""}">
+      <td>${live ? `<input data-f="name" maxlength="7" value="${esc(d.name)}" placeholder="${auto}" aria-label="Grupp, ${at}">` : ""}</td>
+      <td><select data-f="kind" aria-label="Typ, ${at}">${Object.entries(KINDS).map(([k, v]) => `<option value="${k}" ${k === d.kind ? "selected" : ""}>${v}</option>`).join("")}</select></td>` +
+      (live ? `<td><input data-f="text" value="${esc(d.text)}" aria-label="Gruppen omfattar, ${at}"></td>
+      <td><select data-f="amp" aria-label="Ampere, ${at}">${options(AMPS, d.amp, " A")}</select></td>
+      <td><select data-f="area" aria-label="Ledararea, ${at}">${options(AREAS, d.area)}</select></td>` : `<td colspan="3"></td>`) + `</tr>`;
+  }
+  $("#rows").innerHTML = html;
+}
+
+/* ---------- Utskriftsblad ---------- */
+function renderSheets() {
+  const groups = positions().filter(p => p.d.kind === "fuse" || p.d.kind === "switch");
+  const pages = Math.max(1, Math.ceil(groups.length / SHEET_ROWS));
+  let html = "";
+  for (let i = 0; i < pages; i++) {
+    let body = "";
+    for (let j = 0; j < SHEET_ROWS; j++) {
+      const p = groups[i * SHEET_ROWS + j];
+      body += p ? `<tr><td>${esc(p.label)}</td><td class="what ${p.d.text.length > 42 ? "long" : ""}"><div>${esc(p.d.text)}</div></td><td>${p.r + 1}:${p.c + 1}</td><td>${esc(p.d.amp)}</td><td>${esc(p.d.area)}</td></tr>`
+        : `<tr><td></td><td></td><td></td><td></td><td></td></tr>`;
+    }
+    html += `<section class="sheet"><table class="grp"><colgroup><col style="width:19mm"><col><col style="width:19mm"><col style="width:19mm"><col style="width:19mm"></colgroup>
+      <thead><tr><th>Grupp<br>nr</th><th>Gruppen omfattar</th><th>Rad:<br>plats</th><th>Märk-<br>ström<br>A</th><th>Ledar-<br>area<br>mm²</th></tr></thead><tbody>${body}</tbody></table>
+      <div class="foot"><div>Vid fel ring: ${esc(state.contact)}</div><div>${esc(state.object)}<br>${esc(state.central)}</div></div></section>`;
+  }
+  html += `<section class="sheet"><div class="frame">${drawCabinet(true)}</div><div class="stamp">
+    <div><small>OBJEKT</small>${esc(state.object)}</div><div><small>CENTRAL</small>${esc(state.central)}</div><div><small>DATUM</small>${esc(state.date)}</div><div><small>BLAD</small>${pages + 1} (${pages + 1})</div></div></section>`;
+  $("#sheets").innerHTML = html;
+}
+
+/* Sidtiteln är skriven för sökmotorer. Vid utskrift byts den, eftersom den blir PDF-filens namn. */
+const docName = () => ["Proppskåp", state.object, state.central].filter(Boolean).join(" ");
+const PAGE_TITLE = document.title;
+addEventListener("beforeprint", () => document.title = docName());
+addEventListener("afterprint", () => document.title = PAGE_TITLE);
+
+/* ---------- Uppdatering ---------- */
+function refresh(table = false) {
+  $("#cabinet").innerHTML = drawCabinet(false);
+  if (table) renderRows();
+  renderSheets();
+  document.querySelectorAll("[data-dim]").forEach(el => {
+    const v = state[el.dataset.dim], [lo, hi] = LIMITS[el.dataset.dim];
+    el.children[0].disabled = v <= lo; el.children[1].textContent = v; el.children[2].disabled = v >= hi;
+  });
+  save();
+}
+const fillMeta = () => document.querySelectorAll("[data-meta]").forEach(i => i.value = state[i.dataset.meta]);
+function select(key) {
+  if (key === selected) return;
+  selected = key;
+  document.querySelectorAll("#rows tr[data-key], #cabinet .hit").forEach(e => e.classList.toggle("sel", e.dataset.key === key));
+}
+
+document.querySelectorAll("[data-dim]").forEach(el => [0, 2].forEach(i => el.children[i].onclick = () => {
+  state[el.dataset.dim] += i - 1; refresh(true);
+}));
+document.querySelectorAll("[data-meta]").forEach(i => i.oninput = () => { state[i.dataset.meta] = i.value; refresh(); });
+$("#cabinet").onclick = e => {
+  const key = e.target.closest(".hit")?.dataset.key; if (!key) return;
+  select(key);
+  const tr = document.querySelector(`#rows tr[data-key="${key}"]`);
+  (tr.querySelector('[data-f="text"]') ?? tr.querySelector("select")).focus({ preventScroll: true });
+  tr.scrollIntoView({ block: "nearest" });
+};
+$("#rows").addEventListener("focusin", e => select(e.target.closest("tr[data-key]")?.dataset.key));
+$("#rows").addEventListener("input", e => {
+  const key = e.target.closest("tr").dataset.key, f = e.target.dataset.f;
+  state.cells[key][f] = e.target.value;
+  refresh(f === "kind");
+  if (f === "kind") document.querySelector(`#rows tr[data-key="${key}"] [data-f="kind"]`).focus();
+});
+$("#rows").addEventListener("keydown", e => {
+  if (e.key !== "Enter" || e.target.tagName !== "INPUT") return;
+  const all = [...document.querySelectorAll(`#rows [data-f="${e.target.dataset.f}"]`)];
+  all[all.indexOf(e.target) + (e.shiftKey ? -1 : 1)]?.focus();
+});
+$("#reset").onclick = () => {
+  if (!confirm("Tömma alla grupper? Antal rader och kolumner behålls.")) return;
+  state.cells = {}; selected = null; refresh(true);
+};
+$("#toggle").onclick = () => {
+  const show = $("#sheets").hidden;
+  $("#sheets").hidden = !show; $("#editor").hidden = $("#about").hidden = show;
+  $("#toggle").textContent = show ? "Tillbaka till redigering" : "Förhandsgranska";
+  $("#toggle").setAttribute("aria-pressed", show);
+  scrollTo(0, 0);
+};
+$("#print").onclick = () => print();
+
+/* ---------- CSV ----------
+   Semikolon och BOM så att svensk Excel öppnar filen rätt. Vid import godtas även komma/tabb. */
+const META = { "Objekt": "object", "Central": "central", "Vid fel ring": "contact", "Datum": "date" };
+const HEAD = ["Rad", "Plats", "Typ", "Grupp", "Gruppen omfattar", "Ampere", "Area mm²"];
+
+function csvField(v) {
+  v = String(v);
+  if (/^[+0]\d+$/.test(v)) v = `="${v}"`;            // telefonnummer: Excel tar annars bort inledande 0 och +
+  else if (/^[=+\-@]/.test(v)) v = "'" + v;           // ska inte tolkas som formel
+  return /[;"\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
+}
+function toCsv() {
+  const lines = [["Proppskåp", "1"], ["Rader", state.rows], ["Kolumner", state.cols],
+    ...Object.entries(META).map(([k, f]) => [k, state[f]]), [], HEAD,
+    ...positions().map(({ r, c, d, label }) => [r + 1, c + 1, KINDS[d.kind], label, d.text, d.amp, d.area])];
+  return "\uFEFF" + lines.map(l => l.map(csvField).join(";")).join("\r\n") + "\r\n";
+}
+function parseCsv(src, sep) {
+  const rows = [[""]]; let q = false;
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i], row = rows.at(-1);
+    if (q) { if (ch !== '"') row[row.length - 1] += ch; else if (src[i + 1] === '"') { row[row.length - 1] += '"'; i++; } else q = false; }
+    else if (ch === '"' && row.at(-1) === "") q = true;
+    else if (ch === sep) row.push("");
+    else if (ch === "\n") rows.push([""]);
+    else if (ch !== "\r") row[row.length - 1] += ch;
+  }
+  return rows.map(r => r.map(v => v.trim().replace(/^="(.*)"$/, "$1").replace(/^'(?=[=+\-@])/, "")));
+}
+/** Returnerar ett nytt state, eller kastar ett fel. Det nuvarande skåpet rörs inte. */
+function fromCsv(src) {
+  src = src.replace(/^\uFEFF/, "");
+  const sep = src.match(/^"?Rad"?([;,\t])"?Plats/im)?.[1];
+  if (!sep) throw Error("Hittar ingen rubrikrad som börjar med Rad och Plats. Är det en fil från Spara CSV?");
+  const rows = parseCsv(src, sep), low = v => (v ?? "").toLowerCase();
+  const hi = rows.findIndex(r => low(r[0]) === "rad" && low(r[1]) === "plats");
+  const col = HEAD.map(h => rows[hi].findIndex(v => low(v) === low(h)));
+  const missing = HEAD.filter((_, i) => col[i] < 0);
+  if (missing.length) throw Error(`Kolumn saknas: ${missing.join(", ")}`);
+  const next = { rows: 1, cols: 1, object: "", central: "", contact: "", date: "", cells: {} };
+  const int = (v, [lo, hi], what) => {
+    if (!/^\d+$/.test(v) || +v < lo || +v > hi) throw Error(`${what} måste vara ett heltal mellan ${lo} och ${hi}, men är "${v}".`);
+    return +v;
+  };
+  for (const [k, v = ""] of rows.slice(0, hi)) {
+    if (k === "Rader") next.rows = int(v, LIMITS.rows, "Rader");
+    else if (k === "Kolumner") next.cols = int(v, LIMITS.cols, "Kolumner");
+    else if (META[k]) next[META[k]] = v;
+  }
+  const names = [];
+  rows.slice(hi + 1).forEach((row, i) => {
+    if (row.every(v => !v)) return;
+    const at = `Rad ${hi + i + 2} i filen: `;
+    const [r, c, kind, name, text, amp, area] = col.map(x => row[x] ?? "");
+    const y = int(r, LIMITS.rows, at + "Rad"), x = int(c, LIMITS.cols, at + "Plats"), key = `${y - 1},${x - 1}`;
+    const k = kind ? Object.keys(KINDS).find(k => low(KINDS[k]) === low(kind)) : "fuse";
+    if (!k) throw Error(`${at}okänd typ "${kind}". Använd ${Object.values(KINDS).join(", ")}.`);
+    if (next.cells[key]) throw Error(`${at}rad ${y}, plats ${x} finns två gånger.`);
+    next.rows = Math.max(next.rows, y); next.cols = Math.max(next.cols, x);
+    next.cells[key] = newCell({ kind: k, text, amp: amp.replace(/\s*a$/i, ""), area: area.replace(".", ",") });
+    names.push([key, name]);
+  });
+  if (!names.length) throw Error("Filen innehåller inga platser.");
+  // Grupper som följer den automatiska numreringen fortsätter att göra det
+  const old = state; state = next;
+  try {
+    const auto = Object.fromEntries(positions().map(p => [p.key, p.auto]));
+    for (const [key, name] of names) if (name !== auto[key]) next.cells[key].name = name;
+  } finally { state = old; }
+  return next;
+}
+const message = (text, error = false) => { $("#msg").textContent = text; $("#msg").classList.toggle("error", error); };
+
+$("#export").onclick = () => {
+  const a = document.createElement("a"), url = URL.createObjectURL(new Blob([toCsv()], { type: "text/csv;charset=utf-8" }));
+  a.href = url; a.download = docName().replace(/[\\/:*?"<>|]+/g, "-") + ".csv"; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+$("#import").onclick = () => $("#file").click();
+$("#file").onchange = async e => {
+  const file = e.target.files[0]; if (!file) return;
+  try {
+    const buf = await file.arrayBuffer(); let src;
+    try { src = new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch { src = new TextDecoder("windows-1252").decode(buf); }
+    const next = fromCsv(src);
+    if (confirm(`Ersätta skåpet på skärmen med ${file.name}?`)) {
+      state = next; selected = null; fillMeta(); refresh(true); message(`${file.name} är importerad.`);
+    }
+  } catch (err) { message(`Filen importerades inte, skåpet är oförändrat.\n${err.message}`, true); }
+  e.target.value = "";
+};
+
+fillMeta(); refresh(true);
+</script>
+</body>
+</html>
