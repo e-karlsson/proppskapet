@@ -1,0 +1,27 @@
+#!/bin/sh
+# Höjer versionsnumret i sidfoten när sidan ändras (1.0.0 -> 1.0.1).
+# Har du redan ändrat numret själv, t.ex. till 1.1.0, lämnas det orört.
+pages="index.html gruppforteckning-mall/index.html"
+git diff --cached --quiet -- '*.html' '*.css' '*.pdf' '*.png' && exit 0
+
+version() { sed -n 's/.*<span class="version">Version \([0-9.]*\)<.*/\1/p'; }
+new=$(git show :index.html | version)
+old=$(git show HEAD:index.html 2>/dev/null | version)
+[ -n "$new" ] || { echo "Hittar inget versionsnummer i index.html." >&2; exit 1; }
+
+if [ "$new" = "$old" ]; then
+  if ! git diff --quiet -- $pages; then
+    echo "Versionen kan inte höjas: $pages har ändringar som inte är tillagda. Kör git add först." >&2
+    exit 1
+  fi
+  new="${old%.*}.$((${old##*.} + 1))"
+  for f in $pages; do
+    sed "s/<span class=\"version\">Version [0-9.]*</<span class=\"version\">Version $new</" "$f" > "$f.tmp" && cat "$f.tmp" > "$f" && rm "$f.tmp" || exit 1
+  done
+  git add -- $pages
+  echo "Version $old -> $new"
+fi
+
+for f in $pages; do
+  [ "$(git show ":$f" | version)" = "$new" ] || { echo "$f har inte version $new." >&2; exit 1; }
+done
