@@ -14,7 +14,7 @@ button, input, select { font: inherit; color: inherit; }
 /* ---------- Sidhuvud och sidfot ---------- */
 .site, .hero, .support, .foot-site { background: var(--dark); color: #f3f1e9; }
 .site a, .hero a, .foot-site a { color: inherit; }
-.site :focus-visible, .hero :focus-visible, .foot-site :focus-visible { outline-color: var(--label); }
+.site :focus-visible, .hero :focus-visible, .support :focus-visible, .foot-site :focus-visible { outline-color: var(--label); }
 .site { display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: center; padding: 14px 24px; border-bottom: 1px solid var(--dark-line); }
 .site .brand { display: inline-flex; align-items: center; gap: 10px; margin-right: auto; font-size: 20px; font-weight: 700; letter-spacing: -.01em; text-decoration: none; }
 nav { display: flex; flex-wrap: wrap; gap: 6px 24px; }
@@ -29,7 +29,8 @@ nav a:hover, nav a[aria-current] { text-decoration: underline; text-decoration-c
 .support { padding: 56px 24px; text-align: center; }
 .support h2 { margin: 0 0 10px; font-size: 28px; line-height: 1.2; letter-spacing: -.01em; }
 .support p { text-wrap: balance; margin: 0 auto; max-width: 52ch; font-size: 16px; line-height: 1.6; color: var(--dark-muted); }
-.support .soon { display: inline-flex; align-items: center; gap: 10px; margin-top: 24px; padding: 10px 20px; border: 1px solid #5d6f68; border-radius: 999px; color: var(--label); font-size: 15px; font-weight: 600; line-height: 1.4; }
+.support .coffee { display: inline-flex; align-items: center; gap: 10px; margin-top: 24px; padding: 12px 24px; border-radius: 999px; background: var(--label); color: #2c2718; font-size: 16px; font-weight: 600; line-height: 1.4; text-decoration: none; }
+.support .coffee:hover { background: #f6ebc9; }
 .foot-site { padding: 28px 24px 36px; border-top: 1px solid var(--dark-line); }
 .foot-site .version { display: block; margin-top: 6px; }
 .foot-site p { margin: 18px 0 0; font-size: 13px; color: var(--dark-muted); }
